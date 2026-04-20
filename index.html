@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Binish Aryal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ─── CSS Variables ─── */
+    :root {
+      --cream:    #f5efe0;
+      --paper:    #ede4cc;
+      --aged:     #d4c49a;
+      --ink:      #1a1209;
+      --brown:    #5c3d1e;
+      --rust:     #b94a2c;
+      --gold:     #c8922a;
+      --olive:    #6b7c3d;
+      --shadow:   rgba(26,18,9,0.18);
+      --grain-opacity: 0.045;
+    }
+
+    /* ─── Reset ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--cream);
+      color: var(--ink);
+      font-family: 'Courier Prime', monospace;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ─── Custom Cursor ─── */
+    #cursor {
+      width: 18px; height: 18px;
+      border: 2px solid var(--rust);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease, background 0.2s;
+      z-index: 9999;
+      mix-blend-mode: multiply;
+    }
+    #cursor.hover {
+      transform: translate(-50%, -50%) scale(2.4);
+      background: rgba(185,74,44,0.15);
+    }
+
+    /* ─── Grain Overlay ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 180px;
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--paper); }
+    ::-webkit-scrollbar-thumb { background: var(--aged); border-radius: 4px; }
+
+    /* ─── Nav ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 18px 48px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--cream);
+      border-bottom: 1.5px solid var(--aged);
+    }
+
+    .nav-logo {
+      font-family: 'Special Elite', cursive;
+      font-size: 1.1rem;
+      letter-spacing: 0.18em;
+      color: var(--ink);
+      text-transform: uppercase;
+    }
+    .nav-logo span { color: var(--rust); }
+
+    .nav-links {
+      display: flex; gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--brown);
+      text-decoration: none;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -3px; left: 0; right: 0;
+      height: 1px; background: var(--rust);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    .nav-links a:hover { color: var(--rust); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    /* ─── Section Base ─── */
+    section { padding: 110px 48px 80px; max-width: 1200px; margin: 0 auto; }
+
+    /* ─── Hero ─── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 60px;
+      padding-top: 120px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-left { position: relative; }
+
+    .hero-stamp {
+      display: inline-block;
+      font-family: 'Special Elite', cursive;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--rust);
+      border: 1.5px solid var(--rust);
+      padding: 5px 14px;
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+
+    .hero-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.8rem, 7vw, 6.5rem);
+      font-weight: 900;
+      line-height: 1.0;
+      color: var(--ink);
+      opacity: 0;
+      animation: fadeUp 0.9s 0.4s forwards;
+    }
+    .hero-name em {
+      font-style: italic;
+      color: var(--rust);
+    }
+
+    .hero-tagline {
+      font-family: 'Courier Prime', monospace;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--brown);
+      margin-top: 24px;
+      max-width: 420px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.6s forwards;
+    }
+
+    .hero-cta {
+      margin-top: 40px;
+      display: flex; gap: 18px; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.8s forwards;
+    }
+
+    .btn {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 13px 30px;
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      background: transparent;
+      cursor: none;
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--ink);
+      transform: translateY(100%);
+      transition: transform 0.28s ease;
+      z-index: 0;
+    }
+    .btn span { position: relative; z-index: 1; }
+    .btn:hover::before { transform: translateY(0); }
+    .btn:hover { color: var(--cream); }
+
+    .btn-ghost {
+      border-color: var(--rust);
+      color: var(--rust);
+    }
+    .btn-ghost::before { background: var(--rust); }
+    .btn-ghost:hover { color: var(--cream); }
+
+    /* Hero Right — vintage frame */
+    .hero-right {
+      position: relative;
+      opacity: 0;
+      animation: fadeIn 1.2s 0.5s forwards;
+    }
+
+    .frame-outer {
+      position: relative;
+      border: 2px solid var(--aged);
+      padding: 14px;
+      background: var(--paper);
+    }
+    .frame-outer::before {
+      content: '';
+      position: absolute; inset: 6px;
+      border: 1px solid var(--aged);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hero-image-box {
+      width: 100%;
+      aspect-ratio: 4/5;
+      background: var(--ink);
+      position: relative;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Decorative SVG face / abstract art placeholder */
+    .hero-image-box svg {
+      width: 80%;
+      opacity: 0.82;
+    }
+
+    .corner-ornament {
+      position: absolute;
+      width: 28px; height: 28px;
+      z-index: 3;
+    }
+    .corner-ornament.tl { top: 2px; left: 2px; }
+    .corner-ornament.tr { top: 2px; right: 2px; transform: scaleX(-1); }
+    .corner-ornament.bl { bottom: 2px; left: 2px; transform: scaleY(-1); }
+    .corner-ornament.br { bottom: 2px; right: 2px; transform: scale(-1); }
+
+    .frame-caption {
+      text-align: center;
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--brown);
+      margin-top: 10px;
+      padding-bottom: 4px;
+    }
+
+    /* Decorative tape strips */
+    .tape {
+      position: absolute;
+      width: 60px; height: 22px;
+      background: rgba(200,146,42,0.35);
+      z-index: 5;
+      transform: rotate(-6deg);
+    }
+    .tape.t1 { top: -10px; left: 30px; }
+    .tape.t2 { bottom: -10px; right: 40px; transform: rotate(4deg); }
+
+    /* ─── Divider ─── */
+    .divider {
+      display: flex; align-items: center; gap: 16px;
+      max-width: 1200px; margin: 0 auto;
+      padding: 0 48px;
+    }
+    .divider-line { flex: 1; height: 1px; background: var(--aged); }
+    .divider-ornament {
+      font-size: 1.2rem;
+      color: var(--gold);
+      letter-spacing: 8px;
+    }
+
+    /* ─── About ─── */
+    #about {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .about-sidebar {}
+
+    .section-label {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.68rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--rust);
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-label::before {
+      content: '';
+      display: inline-block;
+      width: 28px; height: 1px;
+      background: var(--rust);
+    }
+
+    .section-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 24px;
+    }
+    .section-heading em {
+      font-style: italic;
+      color: var(--rust);
+    }
+
+    .about-skills-list {
+      list-style: none;
+      margin-top: 32px;
+    }
+    .about-skills-list li {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      color: var(--brown);
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--aged);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .about-skills-list li::before {
+      content: '✦';
+      color: var(--gold);
+      font-size: 0.6rem;
+    }
+
+    .about-content p {
+      font-family: 'Courier Prime', monospace;
+      font-size: 1rem;
+      line-height: 1.85;
+      color: var(--brown);
+      margin-bottom: 20px;
+    }
+
+    .about-content p strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Stat cards */
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 36px;
+    }
+    .stat-card {
+      border: 1.5px solid var(--aged);
+      padding: 20px 16px;
+      text-align: center;
+      background: var(--paper);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--rust);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.35s ease;
+    }
+    .stat-card:hover::after { transform: scaleX(1); }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .stat-num span { color: var(--rust); font-style: italic; }
+    .stat-label {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--brown);
+      margin-top: 6px;
+    }
+
+    /* ─── Projects ─── */
+    #projects { padding-top: 90px; }
+
+    .projects-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 52px;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .project-card {
+      background: var(--paper);
+      border: 1.5px solid var(--aged);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: none;
+    }
+    .project-card:hover {
+      transform: translateY(-6px) rotate(-0.4deg);
+      box-shadow: 8px 12px 40px var(--shadow);
+    }
+
+    /* Polaroid-style top strip */
+    .project-img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-img-inner {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem;
+      transition: transform 0.5s ease;
+    }
+    .project-card:hover .project-img-inner { transform: scale(1.06); }
+
+    /* Unique BG colors per card */
+    .project-card:nth-child(1) .project-img-inner { background: #2a1f14; }
+    .project-card:nth-child(2) .project-img-inner { background: #1f2a14; }
+    .project-card:nth-child(3) .project-img-inner { background: #14202a; }
+    .project-card:nth-child(4) .project-img-inner { background: #2a1427; }
+    .project-card:nth-child(5) .project-img-inner { background: #2a2214; }
+    .project-card:nth-child(6) .project-img-inner { background: #142a20; }
+
+    .project-tag {
+      position: absolute; top: 14px; left: 14px;
+      font-family: 'Special Elite', cursive;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cream);
+      background: var(--rust);
+      padding: 4px 10px;
+    }
+
+    .project-body {
+      padding: 20px 22px 24px;
+    }
+
+    .project-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.7rem;
+      color: var(--gold);
+      letter-spacing: 0.2em;
+      margin-bottom: 6px;
+    }
+
+    .project-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .project-desc {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.8rem;
+      line-height: 1.65;
+      color: var(--brown);
+      margin-bottom: 18px;
+    }
+
+    .project-link {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--rust);
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 7px;
+      transition: gap 0.2s;
+    }
+    .project-link:hover { gap: 14px; }
+    .project-link::after { content: '→'; }
+
+    /* ─── Contact ─── */
+    #contact {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+      padding-bottom: 120px;
+    }
+
+    .contact-info p {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: var(--brown);
+      margin-top: 16px;
+      margin-bottom: 32px;
+    }
+
+    .contact-detail {
+      display: flex; flex-direction: column; gap: 14px;
+      margin-top: 28px;
+    }
+    .contact-item {
+      display: flex; align-items: center; gap: 14px;
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.88rem;
+      color: var(--brown);
+    }
+    .contact-icon {
+      width: 38px; height: 38px;
+      border: 1.5px solid var(--aged);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      background: var(--paper);
+    }
+
+    /* Form */
+    .contact-form { display: flex; flex-direction: column; gap: 18px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+    .form-label {
+      font-family: 'Special Elite', cursive;
+      font-size: 0.68rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--brown);
+    }
+
+    .form-input, .form-textarea {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1.5px solid var(--aged);
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color 0.25s;
+      resize: none;
+      cursor: none;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--rust);
+    }
+    .form-textarea { min-height: 130px; }
+
+    /* ─── Footer ─── */
+    footer {
+      border-top: 1.5px solid var(--aged);
+      padding: 28px 48px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      color: var(--brown);
+      text-transform: uppercase;
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.22s; }
+    .reveal-delay-3 { transition-delay: 0.34s; }
+    .reveal-delay-4 { transition-delay: 0.46s; }
+    .reveal-delay-5 { transition-delay: 0.58s; }
+    .reveal-delay-6 { transition-delay: 0.7s; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      #hero { grid-template-columns: 1fr; padding-top: 110px; }
+      .hero-right { max-width: 360px; margin: 0 auto; }
+      #about { grid-template-columns: 1fr; gap: 40px; }
+      .projects-grid { grid-template-columns: 1fr 1fr; }
+      #contact { grid-template-columns: 1fr; gap: 48px; }
+    }
+    @media (max-width: 600px) {
+      nav { padding: 16px 22px; }
+      section { padding: 90px 22px 60px; }
+      .divider { padding: 0 22px; }
+      footer { padding: 22px; flex-direction: column; gap: 10px; text-align: center; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .about-stats { grid-template-columns: 1fr 1fr; }
+      .hero-name { font-size: 3rem; }
+      .nav-links { gap: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="cursor"></div>
+
+  <!-- ─── Navigation ─── -->
+  <nav>
+    <div class="nav-logo">B<span>.</span>Voss</div>
+    <ul class="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Work</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- ─── Hero ─── -->
+  <section id="hero">
+    <div class="hero-left">
+      <div class="hero-stamp">Est. 2018 &nbsp;·&nbsp; Creative Studio</div>
+      <h1 class="hero-name">
+        Binish<br><em>Aryal</em>
+      </h1>
+      <p class="hero-tagline">
+        A designer who believes great work lives at the intersection of <strong>craft, curiosity,</strong> and a well-worn sketchbook.
+      </p>
+      <div class="hero-cta">
+        <a href="#projects" class="btn"><span>View Work</span></a>
+        <a href="#contact" class="btn btn-ghost"><span>Get in Touch</span></a>
+      </div>
+    </div>
+
+
+    <div class="hero-right">
+      <div class="tape t1"></div>
+      <div class="tape t2"></div>
+      <div class="frame-outer">
+        <!-- Corner ornaments -->
+        <svg class="corner-ornament tl" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 26 L2 2 L26 2" stroke="#c8922a" stroke-width="1.5" fill="none"/>
+          <circle cx="2" cy="2" r="2" fill="#c8922a"/>
+        </svg>
+        <svg class="corner-ornament tr" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 26 L2 2 L26 2" stroke="#c8922a" stroke-width="1.5" fill="none"/>
+          <circle cx="2" cy="2" r="2" fill="#c8922a"/>
+        </svg>
+        <svg class="corner-ornament bl" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 26 L2 2 L26 2" stroke="#c8922a" stroke-width="1.5" fill="none"/>
+          <circle cx="2" cy="2" r="2" fill="#c8922a"/>
+        </svg>
+        <svg class="corner-ornament br" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 26 L2 2 L26 2" stroke="#c8922a" stroke-width="1.5" fill="none"/>
+          <circle cx="2" cy="2" r="2" fill="#c8922a"/>
+        </svg>
+
+        <div class="hero-image-box">
+          <!-- Abstract vintage portrait illustration -->
+          <svg viewBox="0 0 260 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Background circles -->
+            <circle cx="130" cy="140" r="110" stroke="#c8922a" stroke-width="0.6" opacity="0.3"/>
+            <circle cx="130" cy="140" r="80" stroke="#c8922a" stroke-width="0.6" opacity="0.2"/>
+            <!-- Body silhouette -->
+            <ellipse cx="130" cy="280" rx="55" ry="30" fill="#3d2b1a" opacity="0.7"/>
+            <rect x="90" y="200" width="80" height="90" rx="8" fill="#3d2b1a" opacity="0.7"/>
+            <!-- Head -->
+            <ellipse cx="130" cy="130" rx="52" ry="58" fill="#c4a882"/>
+            <!-- Hair -->
+            <ellipse cx="130" cy="86" rx="52" ry="28" fill="#2a1a0e"/>
+            <path d="M80 110 Q72 90 78 72 Q84 58 98 52" stroke="#2a1a0e" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M180 110 Q188 90 182 72 Q176 58 162 52" stroke="#2a1a0e" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <!-- Eyes -->
+            <ellipse cx="110" cy="125" rx="9" ry="7" fill="#1a1209"/>
+            <ellipse cx="150" cy="125" rx="9" ry="7" fill="#1a1209"/>
+            <circle cx="113" cy="123" r="2.5" fill="white" opacity="0.7"/>
+            <circle cx="153" cy="123" r="2.5" fill="white" opacity="0.7"/>
+            <!-- Nose -->
+            <path d="M126 132 Q130 148 134 132" stroke="#8c6840" stroke-width="1.5" fill="none"/>
+            <!-- Mouth -->
+            <path d="M116 158 Q130 168 144 158" stroke="#8c5030" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- Collar / shirt -->
+            <path d="M90 200 L100 185 L130 195 L160 185 L170 200" fill="#5c3d1e" opacity="0.8"/>
+            <!-- Decorative dots -->
+            <circle cx="40" cy="40" r="3" fill="#c8922a" opacity="0.5"/>
+            <circle cx="220" cy="55" r="2" fill="#b94a2c" opacity="0.4"/>
+            <circle cx="35" cy="250" r="4" fill="#c8922a" opacity="0.3"/>
+            <circle cx="228" cy="240" r="3" fill="#b94a2c" opacity="0.35"/>
+            <!-- Decorative lines -->
+            <line x1="20" y1="160" x2="55" y2="160" stroke="#c8922a" stroke-width="0.8" opacity="0.4"/>
+            <line x1="205" y1="160" x2="240" y2="160" stroke="#c8922a" stroke-width="0.8" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="frame-caption">Portrait No. 001 &nbsp;—&nbsp; Alex Voss, Designer</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-ornament">✦ ✦ ✦</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- ─── About ─── -->
+  <section id="about">
+    <div class="about-sidebar reveal">
+      <div class="section-label">About Me</div>
+      <h2 class="section-heading">Craft over<br><em>shortcuts.</em></h2>
+      <ul class="about-skills-list">
+        <li>Brand Identity Design</li>
+        <li>Editorial &amp; Print Design</li>
+        <li>UI / UX Design</li>
+        <li>Typography &amp; Lettering</li>
+        <li>Motion &amp; Visual Storytelling</li>
+        <li>Art Direction</li>
+      </ul>
+    </div>
+
+    <div class="about-content reveal reveal-delay-2">
+      <p>
+        I'm <strong>Binish Aryal</strong> — a designer with a deep love for things made with intention. I grew up surrounded by old magazines, film photography, and print shops that smelled of ink and paper dust. That analog world never left me.
+      </p>
+      <p>
+        Today I work with studios, independent brands, and ambitious individuals to create visual identities that feel <strong>timeless rather than trendy</strong>. My process is rooted in research, hand-drawn sketches, and an obsessive attention to detail that clients either love immediately or come to appreciate later.
+      </p>
+      <p>
+        When I'm not designing, you'll find me hunting vintage type specimens at flea markets, developing 35mm film, or filling notebooks with ideas that may or may not see the light of day.
+      </p>
+
+      <div class="about-stats">
+        <div class="stat-card">
+          <div class="stat-num">6<span>+</span></div>
+          <div class="stat-label">Years active</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">84<span>+</span></div>
+          <div class="stat-label">Projects done</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">32<span>+</span></div>
+          <div class="stat-label">Happy clients</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-ornament">✦ ✦ ✦</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- ─── Projects ─── -->
+  <section id="projects">
+    <div class="projects-header reveal">
+      <div>
+        <div class="section-label">Selected Work</div>
+        <h2 class="section-heading">Things I've<br><em>made.</em></h2>
+      </div>
+      <a href="#contact" class="btn"><span>Commission a Project</span></a>
+    </div>
+
+    <div class="projects-grid">
+
+      <!-- Card 1 -->
+      <div class="project-card reveal reveal-delay-1">
+        <div class="project-img">
+          <div class="project-img-inner">
+            <svg width="120" height="100" viewBox="0 0 120 100">
+              <rect x="20" y="15" width="80" height="70" rx="4" stroke="#c8922a" stroke-width="1.5" fill="none"/>
+              <rect x="30" y="25" width="60" height="8" rx="2" fill="#c8922a" opacity="0.7"/>
+              <line x1="30" y1="42" x2="90" y2="42" stroke="#c8922a" stroke-width="0.8" opacity="0.4"/>
+              <line x1="30" y1="52" x2="75" y2="52" stroke="#c8922a" stroke-width="0.8" opacity="0.4"/>
+              <line x1="30" y1="62" x2="85" y2="62" stroke="#c8922a" stroke-width="0.8" opacity="0.4"/>
+              <circle cx="85" cy="72" r="12" stroke="#b94a2c" stroke-width="1.2" fill="none"/>
+              <text x="81" y="76" fill="#b94a2c" font-size="10" font-family="serif">✦</text>
+            </svg>
+          </div>
+          <span class="project-tag">Branding</span>
+        </div>
+        <div class="project-body">
+          <div class="project-num">Project / 001</div>
+          <h3 class="project-title">Veracruz Coffee Roasters</h3>
+          <p class="project-desc">Full brand identity for an artisan roastery. Marks, packaging, menus, and environmental graphics.</p>
+          <a href="#" class="project-link">View Case Study</a>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="project-card reveal reveal-delay-2">
+        <div class="project-img">
+          <div class="project-img-inner">
+            <svg width="120" height="100" viewBox="0 0 120 100">
+              <circle cx="60" cy="50" r="38" stroke="#6b7c3d" stroke-width="1.2" fill="none"/>
+              <circle cx="60" cy="50" r="28" stroke="#6b7c3d" stroke-width="0.7" fill="none" stroke-dasharray="4 3"/>
+              <line x1="22" y1="50" x2="98" y2="50" stroke="#6b7c3d" stroke-width="0.8" opacity="0.5"/>
+              <line x1="60" y1="12" x2="60" y2="88" stroke="#6b7c3d" stroke-width="0.8" opacity="0.5"/>
+              <circle cx="60" cy="50" r="5" fill="#6b7c3d" opacity="0.8"/>
+              <text x="52" y="30" fill="#c8922a" font-size="8" font-family="serif">N</text>
+            </svg>
+          </div>
+          <span class="project-tag">Editorial</span>
+        </div>
+        <div class="project-body">
+          <div class="project-num">Project / 002</div>
+          <h3 class="project-title">Cartography Annual Vol. III</h3>
+          <p class="project-desc">Editorial design and art direction for an independent geography publication. 144 pages.</p>
+          <a href="#" class="project-link">View Case Study</a>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="project-card reveal reveal-delay-3">
+        <div class="project-img">
+          <div class="project-img-inner">
+            <svg width="120" height="100" viewBox="0 0 120 100">
+              <rect x="15" y="20" width="90" height="60" rx="3" stroke="#c4a882" stroke-width="1" fill="none"/>
+              <rect x="25" y="30" width="30" height="40" rx="2" fill="#3d2b1a" opacity="0.6"/>
+              <rect x="63" y="30" width="34" height="18" rx="2" fill="#3d2b1a" opacity="0.6"/>
+              <rect x="63" y="52" width="34" height="18" rx="2" fill="#3d2b1a" opacity="0.4"/>
+            </svg>
+          </div>
+          <span class="project-tag">UI Design</span>
+        </div>
+        <div class="project-body">
+          <div class="project-num">Project / 003</div>
+          <h3 class="project-title">Nocturne — Music App</h3>
+          <p class="project-desc">UI concept for an offline-first music player drawing from vintage hi-fi aesthetics.</p>
+          <a href="#" class="project-link">View Case Study</a>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="project-card reveal reveal-delay-4">
+        <div class="project-img">
+          <div class="project-img-inner">
+            <svg width="120" height="100" viewBox="0 0 120 100">
+              <path d="M20 80 L40 30 L60 60 L75 45 L100 80 Z" stroke="#b94a2c" stroke-width="1.2" fill="none"/>
+              <circle cx="40" cy="30" r="4" fill="#b94a2c" opacity="0.7"/>
+              <circle cx="75" cy="45" r="4" fill="#b94a2c" opacity="0.7"/>
+              <line x1="15" y1="80" x2="105" y2="80" stroke="#c8922a" stroke-width="0.8" opacity="0.5"/>
+              <line x1="15" y1="80" x2="15" y2="15" stroke="#c8922a" stroke-width="0.8" opacity="0.5"/>
+            </svg>
+          </div>
+          <span class="project-tag">Data Viz</span>
+        </div>
+        <div class="project-body">
+          <div class="project-num">Project / 004</div>
+          <h3 class="project-title">Climate in Ink</h3>
+          <p class="project-desc">Data visualisation series translated into hand-rendered infographic posters for exhibition.</p>
+          <a href="#" class="project-link">View Case Study</a>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="project-card reveal reveal-delay-5">
+        <div class="project-img">
+          <div class="project-img-inner">
+            <svg width="120" height="100" viewBox="0 0 120 100">
+              <rect x="25" y="15" width="70" height="70" rx="35" stroke="#c8922a" stroke-width="1.2" fill="none"/>
+              <text x="38" y="57" fill="#c8922a" font-size="26" font-family="serif" font-style="italic">Aa</text>
+            </svg>
+          </div>
+          <span class="project-tag">Typography</span>
+        </div>
+        <div class="project-body">
+          <div class="project-num">Project / 005</div>
+          <h3 class="project-title">Aldine Revival Typeface</h3>
+          <p class="project-desc">A custom display typeface inspired by 15th century Venetian punchcutters. 3 weights.</p>
+          <a href="#" class="project-link">View Case Study</a>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="project-card reveal reveal-delay-6">
+        <div class="project-img">
+          <div class="project-img-inner">
+            <svg width="120" height="100" viewBox="0 0 120 100">
+              <rect x="30" y="20" width="60" height="60" rx="4" stroke="#c4a882" stroke-width="1" fill="none"/>
+              <rect x="40" y="30" width="40" height="40" rx="2" fill="#3d2b1a" opacity="0.5"/>
+              <circle cx="55" cy="47" r="8" stroke="#c8922a" stroke-width="1" fill="none"/>
+              <line x1="61" y1="53" x2="70" y2="63" stroke="#c8922a" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="project-tag">Photography</span>
+        </div>
+        <div class="project-body">
+          <div class="project-num">Project / 006</div>
+          <h3 class="project-title">Grain & Silver Archive</h3>
+          <p class="project-desc">Personal archive of analog film photographs from two years of travel across Eastern Europe.</p>
+          <a href="#" class="project-link">View Case Study</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-ornament">✦ ✦ ✦</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- ─── Contact ─── -->
+  <section id="contact">
+    <div class="contact-info reveal">
+      <div class="section-label">Contact</div>
+      <h2 class="section-heading">Let's make<br><em>something.</em></h2>
+      <p>I take on a small number of projects each year. If your work calls for craft and patience — let's talk.</p>
+
+      <div class="contact-detail">
+        <div class="contact-item">
+          <div class="contact-icon">✉</div>
+          <span>hello@alexvoss.studio</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">☎</div>
+          <span>+1 (555) 012 — 3456</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">◎</div>
+          <span>Berlin, Germany &amp; Remote</span>
+        </div>
+      </div>
+    </div>
+
+    <form class="contact-form reveal reveal-delay-2" onsubmit="handleSubmit(event)">
+      <div class="form-group">
+        <label class="form-label" for="name">Your Name</label>
+        <input class="form-input" type="text" id="name" placeholder="Ada Lovelace" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input class="form-input" type="email" id="email" placeholder="ada@example.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="project">Project Type</label>
+        <input class="form-input" type="text" id="project" placeholder="Brand identity, editorial, etc." />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="message">Tell me about it</label>
+        <textarea class="form-textarea" id="message" placeholder="What are you building? What does it need to feel like?"></textarea>
+      </div>
+      <button type="submit" class="btn" style="cursor:none"><span id="btn-text">Send Message →</span></button>
+    </form>
+  </section>
+
+  <!-- ─── Footer ─── -->
+  <footer>
+    <span>© 2025 Alex Voss Studio</span>
+    <span>Designed with ink &amp; intention</span>
+    <span>Made to last</span>
+  </footer>
+
+  <!-- ─── JS ─── -->
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+    });
+    document.querySelectorAll('a, button, .project-card, .stat-card').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Form submit
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-text');
+      btn.textContent = 'Message Sent ✦';
+      setTimeout(() => btn.textContent = 'Send Message →', 3000);
+    }
+
+    // Parallax tilt on project cards
+    document.querySelectorAll('.project-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width  - 0.5;
+        const y = (e.clientY - rect.top)  / rect.height - 0.5;
+        card.style.transform = `translateY(-6px) rotate(${-x * 2.5}deg) rotateX(${y * 2}deg)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  </script>
+</body>
+</html>
